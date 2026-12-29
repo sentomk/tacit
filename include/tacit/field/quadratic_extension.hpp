@@ -1,6 +1,8 @@
 #pragma once
 
 #include <optional>
+#include <ostream>
+#include <string>
 
 // Quadratic extension Base[w] / (w^2 - beta) for a general non-residue beta. An element is
 // c0 + c1 * w. QuadraticField in quadratic_field.hpp covers the special case beta = -1 over
@@ -116,6 +118,15 @@ public:
   [[nodiscard]] friend constexpr auto operator*(QuadraticExtension lhs, const Base &scalar) noexcept
       -> QuadraticExtension {
     return lhs *= scalar;
+  }
+
+  // Coefficients in ascending degree, matching the test vectors.
+  [[nodiscard]] auto to_hex() const -> std::string {
+    return "(" + c0.to_hex() + ", " + c1.to_hex() + ")";
+  }
+
+  friend auto operator<<(std::ostream &out, const QuadraticExtension &value) -> std::ostream & {
+    return out << value.to_hex();
   }
 
   [[nodiscard]] friend constexpr auto operator==(const QuadraticExtension &,
