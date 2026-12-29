@@ -5,6 +5,8 @@
 #include <array>
 #include <cstddef>
 #include <optional>
+#include <ostream>
+#include <string>
 
 // Prime field arithmetic in Montgomery form, parameterized at compile time.
 //
@@ -215,6 +217,25 @@ public:
   }
 
   // Montgomery forms are kept in [0, modulus), so limb equality is field equality.
+  // Debug output uses the ordinary residue, never the Montgomery representation.
+  [[nodiscard]] auto to_hex() const -> std::string {
+    constexpr char digits[] = "0123456789abcdef";
+    const auto limbs = to_limbs();
+    std::string result = "0x";
+    for (auto it = limbs.rbegin(); it != limbs.rend(); ++it) {
+      for (int shift = 60; shift >= 0; shift -= 4) {
+        const auto digit = (*it >> shift) & 15;
+        if (digit != 0 || result.size() > 2)
+          result += digits[digit];
+      }
+    }
+    return result.size() == 2 ? "0x0" : result;
+  }
+
+  friend auto operator<<(std::ostream &out, const PrimeField &value) -> std::ostream & {
+    return out << value.to_hex();
+  }
+
   [[nodiscard]] friend constexpr auto operator==(const PrimeField &, const PrimeField &) noexcept
       -> bool = default;
 

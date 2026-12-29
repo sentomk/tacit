@@ -1,6 +1,8 @@
 #pragma once
 
 #include <optional>
+#include <ostream>
+#include <string>
 
 // Cubic extension Base[v] / (v^3 - xi). An element is c0 + c1 * v + c2 * v^2.
 //
@@ -131,6 +133,15 @@ public:
   [[nodiscard]] friend constexpr auto operator*(CubicField lhs, const Base &scalar) noexcept
       -> CubicField {
     return lhs *= scalar;
+  }
+
+  // Coefficients in ascending degree, matching the test vectors.
+  [[nodiscard]] auto to_hex() const -> std::string {
+    return "(" + c0.to_hex() + ", " + c1.to_hex() + ", " + c2.to_hex() + ")";
+  }
+
+  friend auto operator<<(std::ostream &out, const CubicField &value) -> std::ostream & {
+    return out << value.to_hex();
   }
 
   [[nodiscard]] friend constexpr auto operator==(const CubicField &, const CubicField &) noexcept
