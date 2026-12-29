@@ -49,3 +49,24 @@ python -m tacit_ref.eip196_vectors bn256Add.json bn256ScalarMul.json
 The devcontainer ships micromamba but not Sage. Run the first command above once
 inside it; the environment is kept in the `tacit-micromamba` Docker volume, so it
 survives container rebuilds.
+
+## Timing reports
+
+From the repository root, install the optional reporting dependencies and
+collect raw repetitions with the release benchmark target:
+
+```sh
+python -m pip install -e '.[bench]'
+mkdir -p results
+./build/release/benchmarks/tacit_bench --benchmark_repetitions=10 \
+  --benchmark_out_format=json --benchmark_out=results/run1.json
+python -m tacit_ref.bench_report results/run*.json --metric cpu_time --out results
+```
+
+Open `results/cpu_time.csv` and `results/cpu_time.png`, or select `real_time`
+for wall time. Pool only comparable runs (same machine, build and flags).
+Each raw row of the same benchmark name counts once, regardless of iteration
+count. Summary rows are ignored. The two-sided 95% Student t interval uses
+the sample standard deviation and assumes independent, approximately normal
+run times. Correlated repetitions may understate uncertainty. A single
+observation has blank bounds and a cross on the plot.
