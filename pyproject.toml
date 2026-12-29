@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
+bench = ["matplotlib>=3.7", "scipy>=1.11"]
 dev = [
     "pytest>=8,<9",
     "hypothesis>=6,<7",
