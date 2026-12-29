@@ -4,6 +4,7 @@ target_link_libraries(tacit_tests PRIVATE
 target_compile_definitions(tacit_tests PRIVATE
     TACIT_EXPECTED_VERSION="${PROJECT_VERSION}"
     TACIT_VECTORS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/vectors")
+target_sources(tacit_tests PRIVATE laws_test.cpp)
 tacit_configure_target(tacit_tests)
 include(GoogleTest)
 gtest_discover_tests(tacit_tests)
