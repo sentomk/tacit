@@ -3,6 +3,8 @@
 #include <tacit/field/prime_field.hpp>
 
 #include <optional>
+#include <ostream>
+#include <string>
 
 // Quadratic extension Base[u] / (u^2 + 1). An element is c0 + c1 * u.
 
@@ -105,6 +107,15 @@ public:
   [[nodiscard]] friend constexpr auto operator*(QuadraticField lhs, const Base &scalar) noexcept
       -> QuadraticField {
     return lhs *= scalar;
+  }
+
+  // Coefficients in ascending degree, matching the test vectors.
+  [[nodiscard]] auto to_hex() const -> std::string {
+    return "(" + c0.to_hex() + ", " + c1.to_hex() + ")";
+  }
+
+  friend auto operator<<(std::ostream &out, const QuadraticField &value) -> std::ostream & {
+    return out << value.to_hex();
   }
 
   [[nodiscard]] friend constexpr auto operator==(const QuadraticField &,
