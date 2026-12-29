@@ -2,15 +2,37 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install clang-format
+        run: |
+          pipx install clang-format==22.1.8
+          clang-format --version
+      - name: Check C++ formatting
+        run: git ls-files -z '*.hpp' '*.cpp' | xargs -0 clang-format --dry-run --Werror
+
   cpp:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -34,6 +56,7 @@ jobs:
 
   python:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -43,3 +66,21 @@ jobs:
       - run: python -c "import tacit_ref"
       - run: ruff check python
       - run: python -m pytest
+
+  # The only check the main branch ruleset requires, so jobs and matrix entries above
+  # can change without touching the ruleset. always() matters: a skipped required check
+  # counts as passing.
+  ci-ok:
+    if: always()
+    needs: [format, cpp, python]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
